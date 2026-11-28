@@ -1,5 +1,7 @@
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Scanner;
 
 class Process {
@@ -48,6 +50,10 @@ public class SRTF {
 
         int currentTime = 0, completed = 0;
 
+        // Gantt chart: one label and one end time per continuous block
+        List<String> ganttLabels = new ArrayList<>();
+        List<Integer> ganttEnds = new ArrayList<>();
+
         while (completed < n) {
             int idx = -1;
 
@@ -58,6 +64,8 @@ public class SRTF {
                     idx = i;
                 }
             }
+
+            String label = (idx == -1) ? "IDLE" : "P" + processes[idx].id;
 
             if (idx != -1) {
                 processes[idx].remainingTime--;
@@ -74,11 +82,22 @@ public class SRTF {
             } else {
                 currentTime++;
             }
+
+            // Extend the last block if the same process is still running
+            int last = ganttLabels.size() - 1;
+            if (last >= 0 && ganttLabels.get(last).equals(label)) {
+                ganttEnds.set(last, currentTime);
+            } else {
+                ganttLabels.add(label);
+                ganttEnds.add(currentTime);
+            }
         }
+
+        printGanttChart(ganttLabels, ganttEnds);
 
         double totalWT = 0, totalTAT = 0;
 
-        System.out.println("\n");
+        System.out.println();
 
         System.out.printf("%-8s%-10s%-10s%-10s%-10s%-10s%n",
                 "P", "AT", "BT", "CT", "WT", "TAT");
@@ -101,5 +120,24 @@ public class SRTF {
 
         System.out.println("\nAverage Waiting Time: " + (totalWT / n));
         System.out.println("Average Turnaround Time: " + (totalTAT / n));
+    }
+
+    static void printGanttChart(List<String> labels, List<Integer> ends) {
+        StringBuilder border = new StringBuilder("+");
+        StringBuilder names = new StringBuilder("|");
+        StringBuilder times = new StringBuilder("0");
+
+        for (int i = 0; i < labels.size(); i++) {
+            border.append("-------+");
+            names.append(String.format("  %-5s|", labels.get(i)));
+            // Right-align each end time under its closing border
+            times.append(String.format("%8d", ends.get(i)));
+        }
+
+        System.out.println("\n\nGantt Chart:");
+        System.out.println(border);
+        System.out.println(names);
+        System.out.println(border);
+        System.out.println(times);
     }
 }
