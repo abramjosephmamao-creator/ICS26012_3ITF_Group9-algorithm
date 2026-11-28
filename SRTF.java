@@ -16,32 +16,53 @@ class Process {
 }
 
 public class SRTF {
+
+    static final int MAX_VALUE = 1_000_000; // upper limit for times and PIDs (prevents overflow)
+
+    // Reads one whole number within [min, max]. Re-prompts with a clear message on
+    // empty, non-numeric, decimal, or out-of-range input. Never throws on bad input.
+    static int readInt(Scanner in, String prompt, int min, int max) {
+        while (true) {
+            System.out.print(prompt);
+            if (!in.hasNextLine()) {
+                System.out.println("\nNo more input available. Program ended.");
+                System.exit(0);
+            }
+            String line = in.nextLine().trim();
+            if (line.isEmpty()) {
+                System.out.println("  Error: input cannot be empty. Enter a whole number from "
+                        + min + " to " + max + ".");
+                continue;
+            }
+            int value;
+            try {
+                value = Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("  Error: \"" + line + "\" is not a valid whole number. "
+                        + "Enter a whole number from " + min + " to " + max + ".");
+                continue;
+            }
+            if (value < min || value > max) {
+                System.out.println("  Error: " + value + " is out of range. "
+                        + "Enter a whole number from " + min + " to " + max + ".");
+                continue;
+            }
+            return value;
+        }
+    }
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
-        System.out.print("Enter number of process: ");
-        int n = sc.nextInt();
-
-        if (n <= 0) {
-            System.out.println("Invalid number of processes.");
-            return;
-        }
+        int n = readInt(sc, "Enter number of process (1-100): ", 1, 100);
 
         Process[] processes = new Process[n];
 
         System.out.println("\nEnter Arrival Time and Burst Time:");
 
         for (int i = 0; i < n; i++) {
-            System.out.print("P" + (i + 1) + " Arrival Time: ");
-            int arrivalTime = sc.nextInt();
-
-            System.out.print("P" + (i + 1) + " Burst Time: ");
-            int burstTime = sc.nextInt();
-
-            if (arrivalTime < 0 || burstTime <= 0) {
-                System.out.println("Invalid arrival or burst time for process " + (i + 1));
-                return;
-            }
+            int arrivalTime = readInt(sc, "P" + (i + 1) + " Arrival Time: ", 0, MAX_VALUE);
+            int burstTime = readInt(sc, "P" + (i + 1) + " Burst Time: ", 1, MAX_VALUE);
 
             processes[i] = new Process(i + 1, arrivalTime, burstTime);
         }
