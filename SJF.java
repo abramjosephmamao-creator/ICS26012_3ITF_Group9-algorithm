@@ -184,8 +184,8 @@ public class SJF {
 
         // ---------- AVERAGES AND SYSTEM METRICS ----------
         System.out.println();
-        System.out.printf("Average Waiting Time    = %.2f%n", avg_wt);
         System.out.printf("Average Turnaround Time = %.2f%n", avg_tat);
+        System.out.printf("Average Waiting Time    = %.2f%n", avg_wt);
         System.out.printf("Average Response Time   = %.2f%n", avg_rt);
         System.out.printf("CPU Utilization         = %.2f%%%n", (busy * 100.0) / totalTime);
         System.out.printf("Throughput              = %.4f processes/unit time%n", (double) n / totalTime);
