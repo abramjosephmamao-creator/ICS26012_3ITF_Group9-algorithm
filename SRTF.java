@@ -4,10 +4,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 
-class Process {
-    int id, arrivalTime, burstTime, remainingTime, waitingTime, turnaroundTime, completionTime;
+class SRTFProcess {
+    int id, arrivalTime, burstTime, remainingTime, waitingTime, turnaroundTime, completionTime, responseTime;
 
-    public Process(int id, int arrivalTime, int burstTime) {
+    public SRTFProcess(int id, int arrivalTime, int burstTime) {
         this.id = id;
         this.arrivalTime = arrivalTime;
         this.burstTime = burstTime;
@@ -16,11 +16,8 @@ class Process {
 }
 
 public class SRTF {
+    static final int MAX_VALUE = 1_000_000; 
 
-    static final int MAX_VALUE = 1_000_000; // upper limit for times and PIDs (prevents overflow)
-
-    // Reads one whole number within [min, max]. Re-prompts with a clear message on
-    // empty, non-numeric, decimal, or out-of-range input. Never throws on bad input.
     static int readInt(Scanner in, String prompt, int min, int max) {
         while (true) {
             System.out.print(prompt);
@@ -54,9 +51,9 @@ public class SRTF {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
-        int n = readInt(sc, "Enter number of process (1-100): ", 1, 100);
+        int n = readInt(sc, "Enter number of process (1-10): ", 1, 10);
 
-        Process[] processes = new Process[n];
+        SRTFProcess[] processes = new SRTFProcess[n];
 
         System.out.println("\nEnter Arrival Time and Burst Time:");
 
@@ -64,14 +61,13 @@ public class SRTF {
             int arrivalTime = readInt(sc, "P" + (i + 1) + " Arrival Time: ", 0, MAX_VALUE);
             int burstTime = readInt(sc, "P" + (i + 1) + " Burst Time: ", 1, MAX_VALUE);
 
-            processes[i] = new Process(i + 1, arrivalTime, burstTime);
+            processes[i] = new SRTFProcess(i + 1, arrivalTime, burstTime);
         }
 
         Arrays.sort(processes, Comparator.comparingInt(p -> p.arrivalTime));
 
         int currentTime = 0, completed = 0;
 
-        // Gantt chart: one label and one end time per continuous block
         List<String> ganttLabels = new ArrayList<>();
         List<Integer> ganttEnds = new ArrayList<>();
 
@@ -89,6 +85,10 @@ public class SRTF {
             String label = (idx == -1) ? "IDLE" : "P" + processes[idx].id;
 
             if (idx != -1) {
+                // Response Time = first time on the CPU - arrival time
+                if (processes[idx].remainingTime == processes[idx].burstTime) {
+                    processes[idx].responseTime = currentTime - processes[idx].arrivalTime;
+                }
                 processes[idx].remainingTime--;
                 currentTime++;
 
@@ -104,7 +104,6 @@ public class SRTF {
                 currentTime++;
             }
 
-            // Extend the last block if the same process is still running
             int last = ganttLabels.size() - 1;
             if (last >= 0 && ganttLabels.get(last).equals(label)) {
                 ganttEnds.set(last, currentTime);
@@ -116,31 +115,35 @@ public class SRTF {
 
         printGanttChart(ganttLabels, ganttEnds);
 
-        double totalWT = 0, totalTAT = 0;
+        double totalWT = 0, totalTAT = 0, totalRT = 0;
 
         System.out.println();
 
-        System.out.printf("%-8s%-10s%-10s%-10s%-10s%-10s%n",
-                "P", "AT", "BT", "CT", "WT", "TAT");
+        System.out.printf("%-8s%-10s%-10s%-10s%-10s%-10s%-10s%n",
+                "P", "AT", "BT", "CT", "WT", "TAT", "RT");
 
-        for (Process p : processes) {
+        for (SRTFProcess p : processes) {
             totalWT += p.waitingTime;
             totalTAT += p.turnaroundTime;
+            totalRT += p.responseTime;
 
-            System.out.printf("%-8s%-10d%-10d%-10d%-10d%-10d%n",
+            System.out.printf("%-8s%-10d%-10d%-10d%-10d%-10d%-10d%n",
                     "P" + p.id,
                     p.arrivalTime,
                     p.burstTime,
                     p.completionTime,
                     p.waitingTime,
-                    p.turnaroundTime);
+                    p.turnaroundTime,
+                    p.responseTime);
         }
 
         System.out.println("\nWaiting Time (WT): " + totalWT);
         System.out.println("Turnaround Time (TAT): " + totalTAT);
+        System.out.println("Response Time (RT): " + totalRT);
 
         System.out.println("\nAverage Waiting Time: " + (totalWT / n));
         System.out.println("Average Turnaround Time: " + (totalTAT / n));
+        System.out.println("Average Response Time: " + (totalRT / n));
     }
 
     static void printGanttChart(List<String> labels, List<Integer> ends) {
