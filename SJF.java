@@ -2,17 +2,13 @@ import java.util.*;
 
 public class SJF {
 
-    static final int MAX_VALUE = 1_000_000; // upper limit for times and PIDs (prevents overflow)
-
-    // Centers text inside a box of width w
+    static final int MAX_VALUE = 1_000_000; 
     static String center(String s, int w) {
         int left = (w - s.length()) / 2;
         int right = w - s.length() - left;
         return " ".repeat(Math.max(0, left)) + s + " ".repeat(Math.max(0, right));
     }
 
-    // Reads one whole number within [min, max]. Re-prompts with a clear message on
-    // empty, non-numeric, decimal, or out-of-range input. Never throws on bad input.
     static int readInt(Scanner in, String prompt, int min, int max) {
         while (true) {
             System.out.print(prompt);
@@ -46,10 +42,6 @@ public class SJF {
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
         int n;
-        // Matrix columns:
-        // 0 = Process Id, 1 = Arrival Time, 2 = Burst Time,
-        // 3 = Completion Time, 4 = Turn Around Time, 5 = Waiting Time,
-        // 6 = Response Time
         int[][] A = new int[100][7];
         int total_wt = 0, total_tat = 0, total_rt = 0, busy = 0;
         float avg_wt, avg_tat, avg_rt;
@@ -59,7 +51,6 @@ public class SJF {
         for (int i = 0; i < n; i++) {
             System.out.println("--- Process " + (i + 1) + " of " + n + " ---");
 
-            // PID: positive and unique
             int pid;
             while (true) {
                 pid = readInt(in, "PID (1-" + MAX_VALUE + "): ", 1, MAX_VALUE);
@@ -78,9 +69,9 @@ public class SJF {
             A[i][2] = readInt(in, "P" + pid + " Burst Time (1-" + MAX_VALUE + "): ", 1, MAX_VALUE);
         }
 
-        boolean[] done = new boolean[n]; // has this process already run?
-        int[] order = new int[n];        // execution order (row indexes of A)
-        int[] start = new int[n];        // start time of each execution slot
+        boolean[] done = new boolean[n]; 
+        int[] order = new int[n];        
+        int[] start = new int[n];        
 
         int firstArrival = Integer.MAX_VALUE;
         for (int i = 0; i < n; i++) {
@@ -89,7 +80,6 @@ public class SJF {
 
         int time = 0, completed = 0;
 
-        // Scheduling: pick the shortest job among processes that have arrived
         while (completed < n) {
             int index = -1;
             for (int i = 0; i < n; i++) {
@@ -103,7 +93,6 @@ public class SJF {
             }
 
             if (index == -1) {
-                // No process has arrived yet: CPU is idle, jump to next arrival
                 int next = Integer.MAX_VALUE;
                 for (int i = 0; i < n; i++) {
                     if (!done[i] && A[i][1] < next) {
@@ -115,11 +104,11 @@ public class SJF {
             }
 
             start[completed] = time;
-            A[index][6] = time - A[index][1];          // RT  = start - AT
+            A[index][6] = time - A[index][1];          
             time += A[index][2];
-            A[index][3] = time;                        // CT
-            A[index][4] = A[index][3] - A[index][1];   // TAT = CT - AT
-            A[index][5] = A[index][4] - A[index][2];   // WT  = TAT - BT
+            A[index][3] = time;                        
+            A[index][4] = A[index][3] - A[index][1];   
+            A[index][5] = A[index][4] - A[index][2];   
 
             total_tat += A[index][4];
             total_wt += A[index][5];
@@ -134,9 +123,8 @@ public class SJF {
         avg_tat = (float) total_tat / n;
         avg_rt = (float) total_rt / n;
 
-        int totalTime = time - firstArrival; // span from first arrival to last completion
+        int totalTime = time - firstArrival; 
 
-        // ---------- RESULTS TABLE (in execution order) ----------
         System.out.println("\nP\tAT\tBT\tCT\tTAT\tWT\tRT");
         for (int k = 0; k < n; k++) {
             int i = order[k];
@@ -146,10 +134,8 @@ public class SJF {
                     + A[i][5] + "\t" + A[i][6]);
         }
 
-        // ---------- GANTT CHART (box width proportional to duration) ----------
         System.out.println("\nGantt Chart:");
 
-        // Scale down if the schedule is long so the chart fits on screen
         int scale = 1;
         if (totalTime > 80) {
             scale = (int) Math.ceil(totalTime / 80.0);
@@ -161,7 +147,7 @@ public class SJF {
 
         for (int k = 0; k < n; k++) {
             int i = order[k];
-            if (start[k] > prevEnd) { // gap where the CPU was idle
+            if (start[k] > prevEnd) { 
                 int w = Math.max(4, (start[k] - prevEnd) / scale);
                 bar.append(center("idle", w)).append("|");
                 times.append(String.format("%-" + (w + 1) + "d", prevEnd));
@@ -182,7 +168,6 @@ public class SJF {
             System.out.println("(Scale: 1 character = " + scale + " time units; minimum box width is 4)");
         }
 
-        // ---------- AVERAGES AND SYSTEM METRICS ----------
         System.out.println();
         System.out.printf("Average Turnaround Time = %.2f%n", avg_tat);
         System.out.printf("Average Waiting Time    = %.2f%n", avg_wt);
