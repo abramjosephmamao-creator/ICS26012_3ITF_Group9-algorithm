@@ -2,6 +2,8 @@ import java.util.*;
 
 public class SJF {
 
+    static final int MAX_VALUE = 1_000_000; // upper limit for times and PIDs (prevents overflow)
+
     // Centers text inside a box of width w
     static String center(String s, int w) {
         int left = (w - s.length()) / 2;
@@ -9,8 +11,40 @@ public class SJF {
         return " ".repeat(Math.max(0, left)) + s + " ".repeat(Math.max(0, right));
     }
 
+    // Reads one whole number within [min, max]. Re-prompts with a clear message on
+    // empty, non-numeric, decimal, or out-of-range input. Never throws on bad input.
+    static int readInt(Scanner in, String prompt, int min, int max) {
+        while (true) {
+            System.out.print(prompt);
+            if (!in.hasNextLine()) {
+                System.out.println("\nNo more input available. Program ended.");
+                System.exit(0);
+            }
+            String line = in.nextLine().trim();
+            if (line.isEmpty()) {
+                System.out.println("  Error: input cannot be empty. Enter a whole number from "
+                        + min + " to " + max + ".");
+                continue;
+            }
+            int value;
+            try {
+                value = Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("  Error: \"" + line + "\" is not a valid whole number. "
+                        + "Enter a whole number from " + min + " to " + max + ".");
+                continue;
+            }
+            if (value < min || value > max) {
+                System.out.println("  Error: " + value + " is out of range. "
+                        + "Enter a whole number from " + min + " to " + max + ".");
+                continue;
+            }
+            return value;
+        }
+    }
+
     public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
+        Scanner in = new Scanner(System.in);
         int n;
         // Matrix columns:
         // 0 = Process Id, 1 = Arrival Time, 2 = Burst Time,
@@ -20,24 +54,28 @@ public class SJF {
         int total_wt = 0, total_tat = 0, total_rt = 0, busy = 0;
         float avg_wt, avg_tat, avg_rt;
 
-        System.out.println("Enter number of process (1-100):");
-        n = input.nextInt();
-        while (n < 1 || n > 100) {
-            System.out.println("Please enter a number from 1 to 100:");
-            n = input.nextInt();
-        }
+        n = readInt(in, "Enter number of processes (1-100): ", 1, 100);
 
         for (int i = 0; i < n; i++) {
-            System.out.print("Process " + (i + 1) + " PID: ");
-            A[i][0] = input.nextInt();
-            System.out.print("P" + A[i][0] + " Arrival Time: ");
-            A[i][1] = input.nextInt();
-            System.out.print("P" + A[i][0] + " Burst Time: ");
-            A[i][2] = input.nextInt();
-            while (A[i][2] <= 0) {
-                System.out.print("Burst time must be greater than 0. Re-enter: ");
-                A[i][2] = input.nextInt();
+            System.out.println("--- Process " + (i + 1) + " of " + n + " ---");
+
+            // PID: positive and unique
+            int pid;
+            while (true) {
+                pid = readInt(in, "PID (1-" + MAX_VALUE + "): ", 1, MAX_VALUE);
+                boolean duplicate = false;
+                for (int j = 0; j < i; j++) {
+                    if (A[j][0] == pid) {
+                        duplicate = true;
+                        break;
+                    }
+                }
+                if (!duplicate) break;
+                System.out.println("  Error: PID " + pid + " is already used. Enter a different PID.");
             }
+            A[i][0] = pid;
+            A[i][1] = readInt(in, "P" + pid + " Arrival Time (0-" + MAX_VALUE + "): ", 0, MAX_VALUE);
+            A[i][2] = readInt(in, "P" + pid + " Burst Time (1-" + MAX_VALUE + "): ", 1, MAX_VALUE);
         }
 
         boolean[] done = new boolean[n]; // has this process already run?
