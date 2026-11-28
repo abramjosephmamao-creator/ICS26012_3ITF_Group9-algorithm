@@ -16,7 +16,6 @@ class SRTFProcess {
 }
 
 public class SRTF {
-
     static final int MAX_VALUE = 1_000_000; 
 
     static int readInt(Scanner in, String prompt, int min, int max) {
