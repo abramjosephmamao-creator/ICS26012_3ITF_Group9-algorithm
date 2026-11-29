@@ -1,5 +1,5 @@
 run this in the terminal first:
-javac SchedulerGUI.java SRTF.java SJF.java PRIORITY.java SCAN.java LOOK.java
+javac SchedulerGUI.java
 Then run in the terminal:
 java SchedulerGUI
 or
