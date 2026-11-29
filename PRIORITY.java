@@ -1,7 +1,10 @@
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
 
 class Process {
+
     int pid;
     int arrivalTime;
     int burstTime;
@@ -24,7 +27,53 @@ class Process {
 
 public class PRIORITY {
 
+    public static List<int[]> timeline = new ArrayList<>();
+
+    static int[][] schedule(int[] at, int[] bt, int[] pr) {
+        timeline.clear();
+
+        int n = at.length;
+        int[][] result = new int[2][n];
+        int[] remaining = bt.clone();
+        int time = 0, completed = 0;
+        int last = -2, segStart = 0;
+
+        while (completed < n) {
+            int idx = -1;
+            for (int i = 0; i < n; i++) {
+                if (at[i] <= time && remaining[i] > 0
+                        && (idx == -1 || pr[i] < pr[idx]
+                        || (pr[i] == pr[idx] && at[i] < at[idx]))) {
+                    idx = i;
+                }
+            }
+
+            if (idx != last) {
+                if (last != -2) {
+                    timeline.add(new int[]{last, segStart, time});
+                }
+                segStart = time;
+                last = idx;
+            }
+
+            if (idx != -1) {
+                if (remaining[idx] == bt[idx]) {
+                    result[1][idx] = time;
+                }
+                remaining[idx]--;
+                if (remaining[idx] == 0) {
+                    result[0][idx] = time + 1;
+                    completed++;
+                }
+            }
+            time++;
+        }
+        timeline.add(new int[]{last, segStart, time});
+        return result;
+    }
+
     static class GanttEntry {
+
         String process;
         int start;
         int end;
@@ -78,7 +127,7 @@ public class PRIORITY {
     }
 
     static void addGanttEntry(ArrayList<GanttEntry> gantt,
-                              String process, int time) {
+            String process, int time) {
         if (!gantt.isEmpty()) {
             GanttEntry last = gantt.get(gantt.size() - 1);
 
@@ -144,10 +193,10 @@ public class PRIORITY {
 
             if (current.remainingTime == 0) {
                 current.completionTime = currentTime;
-                current.turnaroundTime =
-                        current.completionTime - current.arrivalTime;
-                current.waitingTime =
-                        current.turnaroundTime - current.burstTime;
+                current.turnaroundTime
+                        = current.completionTime - current.arrivalTime;
+                current.waitingTime
+                        = current.turnaroundTime - current.burstTime;
 
                 completed++;
             }
@@ -201,8 +250,8 @@ public class PRIORITY {
         System.out.printf("Average Waiting Time: %.2f%n", totalWT / n);
         System.out.printf("Average Response Time: %.2f%n", totalRT / n);
 
-        double cpuUtilization =
-                ((double) totalBurstTime / currentTime) * 100;
+        double cpuUtilization
+                = ((double) totalBurstTime / currentTime) * 100;
 
         double throughput = (double) n / currentTime;
 

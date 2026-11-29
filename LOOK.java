@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -20,6 +21,7 @@ public class LOOK {
     }
 
     public static final class SeekStep {
+
         private final int stepNumber;
         private final int fromCylinder;
         private final int toCylinder;
@@ -32,13 +34,25 @@ public class LOOK {
             this.movement = Math.abs(toCylinder - fromCylinder);
         }
 
-        public int getStepNumber()   { return stepNumber; }
-        public int getFromCylinder() { return fromCylinder; }
-        public int getToCylinder()   { return toCylinder; }
-        public int getMovement()     { return movement; }
+        public int getStepNumber() {
+            return stepNumber;
+        }
+
+        public int getFromCylinder() {
+            return fromCylinder;
+        }
+
+        public int getToCylinder() {
+            return toCylinder;
+        }
+
+        public int getMovement() {
+            return movement;
+        }
     }
 
     public static final class ScheduleResult {
+
         private final int diskSize;
         private final int initialHead;
         private final Direction initialDirection;
@@ -68,14 +82,37 @@ public class LOOK {
                     : (double) totalHeadMovement / seekSequence.size();
         }
 
-        public int getDiskSize()                { return diskSize; }
-        public int getInitialHead()             { return initialHead; }
-        public Direction getInitialDirection()  { return initialDirection; }
-        public List<Integer> getSeekSequence()  { return seekSequence; }
-        public List<Integer> getHeadPath()      { return headPath; }
-        public List<SeekStep> getSteps()        { return steps; }
-        public long getTotalHeadMovement()      { return totalHeadMovement; }
-        public double getAverageSeekDistance()  { return averageSeekDistance; }
+        public int getDiskSize() {
+            return diskSize;
+        }
+
+        public int getInitialHead() {
+            return initialHead;
+        }
+
+        public Direction getInitialDirection() {
+            return initialDirection;
+        }
+
+        public List<Integer> getSeekSequence() {
+            return seekSequence;
+        }
+
+        public List<Integer> getHeadPath() {
+            return headPath;
+        }
+
+        public List<SeekStep> getSteps() {
+            return steps;
+        }
+
+        public long getTotalHeadMovement() {
+            return totalHeadMovement;
+        }
+
+        public double getAverageSeekDistance() {
+            return averageSeekDistance;
+        }
     }
 
     public static ScheduleResult schedule(
@@ -169,7 +206,7 @@ public class LOOK {
             if (cylinder == null || cylinder < 0 || cylinder >= diskSize) {
                 throw new IllegalArgumentException(
                         "Request #" + (i + 1) + " (" + cylinder + ") is out of range [0, "
-                                + (diskSize - 1) + "].");
+                        + (diskSize - 1) + "].");
             }
         }
     }
@@ -334,7 +371,9 @@ public class LOOK {
             boolean validBatch = true;
 
             for (String token : tokens) {
-                if (token.isEmpty()) continue;
+                if (token.isEmpty()) {
+                    continue;
+                }
                 try {
                     int val = Integer.parseInt(token);
                     if (val < 0 || val > maxCylinder) {
@@ -352,7 +391,9 @@ public class LOOK {
                 }
             }
 
-            if (!validBatch) continue;
+            if (!validBatch) {
+                continue;
+            }
 
             if (requests.size() + batch.size() > count) {
                 System.out.println("  Error: too many values entered (expected at most "

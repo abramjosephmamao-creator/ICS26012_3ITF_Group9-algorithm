@@ -1,8 +1,14 @@
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
 
 public class SJF {
 
-    static final int MAX_VALUE = 1_000_000; 
+    public static List<int[]> timeline = new ArrayList<>();
+
+    static final int MAX_VALUE = 1_000_000;
+
     static String center(String s, int w) {
         int left = (w - s.length()) / 2;
         int right = w - s.length() - left;
@@ -39,6 +45,46 @@ public class SJF {
         }
     }
 
+    static int[][] schedule(int[] at, int[] bt) {
+        timeline.clear();
+
+        int n = at.length;
+        int[][] result = new int[2][n];
+        boolean[] done = new boolean[n];
+        int time = 0, completed = 0;
+
+        while (completed < n) {
+            int idx = -1;
+            for (int i = 0; i < n; i++) {
+                if (!done[i] && at[i] <= time
+                        && (idx == -1 || bt[i] < bt[idx]
+                        || (bt[i] == bt[idx] && at[i] < at[idx]))) {
+                    idx = i;
+                }
+            }
+
+            if (idx == -1) {
+                int next = Integer.MAX_VALUE;
+                for (int i = 0; i < n; i++) {
+                    if (!done[i] && at[i] < next) {
+                        next = at[i];
+                    }
+                }
+                timeline.add(new int[]{-1, time, next});
+                time = next;
+                continue;
+            }
+
+            result[1][idx] = time;
+            timeline.add(new int[]{idx, time, time + bt[idx]});
+            time += bt[idx];
+            result[0][idx] = time;
+            done[idx] = true;
+            completed++;
+        }
+        return result;
+    }
+
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
         int n;
@@ -61,7 +107,9 @@ public class SJF {
                         break;
                     }
                 }
-                if (!duplicate) break;
+                if (!duplicate) {
+                    break;
+                }
                 System.out.println("  Error: PID " + pid + " is already used. Enter a different PID.");
             }
             A[i][0] = pid;
@@ -69,9 +117,9 @@ public class SJF {
             A[i][2] = readInt(in, "P" + pid + " Burst Time (1-" + MAX_VALUE + "): ", 1, MAX_VALUE);
         }
 
-        boolean[] done = new boolean[n]; 
-        int[] order = new int[n];        
-        int[] start = new int[n];        
+        boolean[] done = new boolean[n];
+        int[] order = new int[n];
+        int[] start = new int[n];
 
         int firstArrival = Integer.MAX_VALUE;
         for (int i = 0; i < n; i++) {
@@ -104,11 +152,11 @@ public class SJF {
             }
 
             start[completed] = time;
-            A[index][6] = time - A[index][1];          
+            A[index][6] = time - A[index][1];
             time += A[index][2];
-            A[index][3] = time;                        
-            A[index][4] = A[index][3] - A[index][1];   
-            A[index][5] = A[index][4] - A[index][2];   
+            A[index][3] = time;
+            A[index][4] = A[index][3] - A[index][1];
+            A[index][5] = A[index][4] - A[index][2];
 
             total_tat += A[index][4];
             total_wt += A[index][5];
@@ -123,7 +171,7 @@ public class SJF {
         avg_tat = (float) total_tat / n;
         avg_rt = (float) total_rt / n;
 
-        int totalTime = time - firstArrival; 
+        int totalTime = time - firstArrival;
 
         System.out.println("\nP\tAT\tBT\tCT\tTAT\tWT\tRT");
         for (int k = 0; k < n; k++) {
@@ -147,7 +195,7 @@ public class SJF {
 
         for (int k = 0; k < n; k++) {
             int i = order[k];
-            if (start[k] > prevEnd) { 
+            if (start[k] > prevEnd) {
                 int w = Math.max(4, (start[k] - prevEnd) / scale);
                 bar.append(center("idle", w)).append("|");
                 times.append(String.format("%-" + (w + 1) + "d", prevEnd));

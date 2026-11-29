@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -5,6 +6,7 @@ import java.util.List;
 import java.util.Scanner;
 
 class SRTFProcess {
+
     int id, arrivalTime, burstTime, remainingTime, waitingTime, turnaroundTime, completionTime, responseTime;
 
     public SRTFProcess(int id, int arrivalTime, int burstTime) {
@@ -16,9 +18,12 @@ class SRTFProcess {
 }
 
 public class SRTF {
-    static final int MAX_VALUE = 1_000_000; 
+
+    public static List<int[]> timeline = new ArrayList<>();
+    static final int MAX_VALUE = 1_000_000;
 
     static int readInt(Scanner in, String prompt, int min, int max) {
+
         while (true) {
             System.out.print(prompt);
             if (!in.hasNextLine()) {
@@ -48,6 +53,49 @@ public class SRTF {
         }
     }
 
+    static int[][] schedule(int[] at, int[] bt) {
+        timeline.clear();
+
+        int n = at.length;
+        int[][] result = new int[2][n];
+        int[] remaining = bt.clone();
+        int time = 0, completed = 0;
+        int last = -2, segStart = 0;
+
+        while (completed < n) {
+            int idx = -1;
+            for (int i = 0; i < n; i++) {
+                if (at[i] <= time && remaining[i] > 0
+                        && (idx == -1 || remaining[i] < remaining[idx]
+                        || (remaining[i] == remaining[idx] && at[i] < at[idx]))) {
+                    idx = i;
+                }
+            }
+
+            if (idx != last) {
+                if (last != -2) {
+                    timeline.add(new int[]{last, segStart, time});
+                }
+                segStart = time;
+                last = idx;
+            }
+
+            if (idx != -1) {
+                if (remaining[idx] == bt[idx]) {
+                    result[1][idx] = time;
+                }
+                remaining[idx]--;
+                if (remaining[idx] == 0) {
+                    result[0][idx] = time + 1;
+                    completed++;
+                }
+            }
+            time++;
+        }
+        timeline.add(new int[]{last, segStart, time});
+        return result;
+    }
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
@@ -75,9 +123,9 @@ public class SRTF {
             int idx = -1;
 
             for (int i = 0; i < n; i++) {
-                if (processes[i].arrivalTime <= currentTime &&
-                    processes[i].remainingTime > 0 &&
-                    (idx == -1 || processes[i].remainingTime < processes[idx].remainingTime)) {
+                if (processes[i].arrivalTime <= currentTime
+                        && processes[i].remainingTime > 0
+                        && (idx == -1 || processes[i].remainingTime < processes[idx].remainingTime)) {
                     idx = i;
                 }
             }
@@ -85,7 +133,6 @@ public class SRTF {
             String label = (idx == -1) ? "IDLE" : "P" + processes[idx].id;
 
             if (idx != -1) {
-                // Response Time = first time on the CPU - arrival time
                 if (processes[idx].remainingTime == processes[idx].burstTime) {
                     processes[idx].responseTime = currentTime - processes[idx].arrivalTime;
                 }
@@ -94,10 +141,10 @@ public class SRTF {
 
                 if (processes[idx].remainingTime == 0) {
                     processes[idx].completionTime = currentTime;
-                    processes[idx].turnaroundTime =
-                            currentTime - processes[idx].arrivalTime;
-                    processes[idx].waitingTime =
-                            processes[idx].turnaroundTime - processes[idx].burstTime;
+                    processes[idx].turnaroundTime
+                            = currentTime - processes[idx].arrivalTime;
+                    processes[idx].waitingTime
+                            = processes[idx].turnaroundTime - processes[idx].burstTime;
                     completed++;
                 }
             } else {
@@ -154,7 +201,6 @@ public class SRTF {
         for (int i = 0; i < labels.size(); i++) {
             border.append("-------+");
             names.append(String.format("  %-5s|", labels.get(i)));
-            // Right-align each end time under its closing border
             times.append(String.format("%8d", ends.get(i)));
         }
 
