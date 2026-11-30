@@ -381,6 +381,7 @@ public class SchedulerGUI {
             drawGantt(pid, PRIORITY.timeline);
             summary.setText(String.format("Average TAT: %.2f%nAverage WT: %.2f%nAverage RT: %.2f",
                     totalTat / n, totalWt / n, totalRt / n));
+
         }
     }
 
