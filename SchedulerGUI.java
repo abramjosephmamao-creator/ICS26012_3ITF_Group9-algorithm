@@ -43,6 +43,7 @@ public class SchedulerGUI {
         tabs.addTab("Priority (Preemptive)", new CpuPanel("PRIORITY", true));
         tabs.addTab("SCAN", new ScanPanel("SCAN"));
         tabs.addTab("LOOK", new ScanPanel("LOOK"));
+        tabs.addTab("About", createAboutPanel());
 
         JFrame frame = new JFrame("CPU and Disk Scheduling");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -62,6 +63,35 @@ public class SchedulerGUI {
         JScrollPane pane = new JScrollPane(view);
         pane.setBorder(BorderFactory.createTitledBorder(title));
         return pane;
+    }
+
+    static JPanel createAboutPanel() {
+        Object[][] members = {
+            {"Diasanta, Christal Marian B.", "SCAN (Disk)"},
+            {"Mama-o, Abram Joseph L.", "SRTF (CPU)"},
+            {"Padilla, Jozef Benedict M.", "LOOK (Disk)"},
+            {"Valencia, Jamiel P.", "Priority Preemptive (CPU)"},
+            {"Velasquez, Charles Justin V.", "SJF (CPU)"}
+        };
+
+        DefaultTableModel model = new DefaultTableModel(members, new Object[]{"Name", "Algorithm"}) {
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+        };
+
+        JTable table = new JTable(model);
+        table.setRowHeight(28);
+
+        JLabel heading = new JLabel("CPU and Disk Scheduling - Group Members", JLabel.CENTER);
+        heading.setFont(heading.getFont().deriveFont(java.awt.Font.BOLD, 18f));
+
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        panel.add(heading, BorderLayout.NORTH);
+        panel.add(titled(table, "Members"), BorderLayout.CENTER);
+        return panel;
     }
 
     static class CpuPanel extends JPanel {
@@ -241,7 +271,7 @@ public class SchedulerGUI {
             }
 
             int[][] r = SRTF.schedule(at, bt);
-            double totalTat = 0, totalWt = 0;
+            double totalTat = 0, totalWt = 0, totalRt = 0;
 
             for (int i = 0; i < n; i++) {
                 int ct = r[0][i];
@@ -251,10 +281,11 @@ public class SchedulerGUI {
                 output.addRow(new Object[]{pid[i], at[i], bt[i], ct, tat, wt, rt});
                 totalTat += tat;
                 totalWt += wt;
+                totalRt += rt;
             }
             drawGantt(pid, SRTF.timeline);
-            summary.setText(String.format("Average TAT: %.2f%nAverage WT: %.2f",
-                    totalTat / n, totalWt / n));
+            summary.setText(String.format("Average TAT: %.2f%nAverage WT: %.2f%nAverage RT: %.2f",
+                    totalTat / n, totalWt / n, totalRt / n));
         }
 
         void calculateSJF() {
