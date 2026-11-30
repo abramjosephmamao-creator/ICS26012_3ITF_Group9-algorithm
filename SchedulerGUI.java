@@ -311,7 +311,7 @@ public class SchedulerGUI {
             }
 
             int[][] r = SJF.schedule(at, bt);
-            double totalTat = 0, totalWt = 0;
+            double totalTat = 0, totalWt = 0, totalRt = 0;;
 
             for (int i = 0; i < n; i++) {
                 int ct = r[0][i];
@@ -321,10 +321,11 @@ public class SchedulerGUI {
                 output.addRow(new Object[]{pid[i], at[i], bt[i], ct, tat, wt, rt});
                 totalTat += tat;
                 totalWt += wt;
+                totalRt += rt;
             }
             drawGantt(pid, SJF.timeline);
-            summary.setText(String.format("Average TAT: %.2f%nAverage WT: %.2f",
-                    totalTat / n, totalWt / n));
+            summary.setText(String.format("Average TAT: %.2f%nAverage WT: %.2f%nAverage RT: %.2f",
+                    totalTat / n, totalWt / n, totalRt / n));
         }
 
         void reset() {
@@ -365,7 +366,7 @@ public class SchedulerGUI {
             }
 
             int[][] r = PRIORITY.schedule(at, bt, pr);
-            double totalTat = 0, totalWt = 0;
+            double totalTat = 0, totalWt = 0, totalRt = 0;;
 
             for (int i = 0; i < n; i++) {
                 int ct = r[0][i];
@@ -375,10 +376,11 @@ public class SchedulerGUI {
                 output.addRow(new Object[]{pid[i], at[i], bt[i], ct, tat, wt, rt});
                 totalTat += tat;
                 totalWt += wt;
+                totalRt += rt;
             }
             drawGantt(pid, PRIORITY.timeline);
-            summary.setText(String.format("Average TAT: %.2f%nAverage WT: %.2f",
-                    totalTat / n, totalWt / n));
+            summary.setText(String.format("Average TAT: %.2f%nAverage WT: %.2f%nAverage RT: %.2f",
+                    totalTat / n, totalWt / n, totalRt / n));
         }
     }
 
